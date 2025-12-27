@@ -1,0 +1,206 @@
+from abc import ABC, abstractmethod
+
+
+class Phone(ABC):
+    # Абстрактный базовый класс для всех телефонов
+
+    def __init__(self, battery_level: int = 100):
+        self._status = "выключен"  # выключен/включен
+        self._battery_level = battery_level  # 0-100%
+        self._cpu_model = "Dimynsity 9400"  # модель процессора
+        self._ram_size = 16  # объем ОЗУ в ГБ
+        self._battery_capacity = 6000  # емкость батареи в мач
+        self._main_camera = 1.28  # основная камера размер в дюймах 1/x
+        self._display_size = 6.78  # размер дисплея в дюймах
+
+    def get_cpu_info(self):
+        # Возвращает информацию о процессоре
+        return f"{self.__class__.__name__}: Процессор {self._cpu_model}"
+
+    def get_ram_info(self):
+        # Возвращает информацию об оперативной памяти
+        return f"{self.__class__.__name__}: {self._ram_size} ГБ ОЗУ"
+
+    def get_battery_info(self):
+        # Возвращает информацию о батарее
+        return f"{self.__class__.__name__}: Батарея {self._battery_capacity} мач, текущий заряд {self._battery_level}%"
+
+    def get_camera_info(self):
+        # Возвращает информацию о камере
+        return f"{self.__class__.__name__}: Основная камера {self._main_camera} Мп"
+
+    def get_display_info(self):
+        # Возвращает информацию о дисплее
+        return f"{self.__class__.__name__}: Дисплей {self._display_size} дюймов"
+
+    def get_status(self):
+        # Возвращает текущий статус телефона
+        return f"Статус: {self._status}, Батарея: {self._battery_level}%"
+
+    def power_on(self):
+        # Включение телефона
+        if self._battery_level > 0:
+            self._status = "включен"
+            print("Телефон включается")
+        else:
+            print("Нет заряда для включения")
+
+    def power_off(self):
+        # Выключение телефона
+        self._status = "выключен"
+        print("Телефон выключается")
+
+    def charge(self, percent: int):
+        # Зарядка батареи
+        self._battery_level = min(100, self._battery_level + percent)
+
+    def make_call(self, number):
+        # Совершение звонка с проверкой статуса
+        if self._status == "включен" and self._battery_level > 5:
+            print(f"Звоню на номер {number}")
+            self._battery_level -= 2
+        else:
+            print("Невозможно совершить звонок")
+
+    def send_sms(self, number: str, message: str):
+        # Отправка SMS с проверкой статуса
+        if self._status == "включен" and self._battery_level > 2:
+            print(f"Отправляю SMS на {number}: {message}")
+            self._battery_level -= 1
+        else:
+            print("Невозможно отправить SMS")
+
+    def check_storage(self):
+        # Проверка хранилища
+        print("Проверяю свободное место")
+
+
+class GamingPhone(Phone):
+    # Абстрактный класс для игровых телефонов.
+    # Добавлен игровой режим увеличиение мощности запись экрана во время игры а так же активную систему охлаждения
+    # Убраны методы связанные с камерой
+
+    def __init__(self, battery_level: int = 100):
+        super().__init__(battery_level)
+        self._gpu_model = "Snapdragon 8 elite gen 5"
+        self._cooling_system_type = "активная жидкостная"
+
+    def get_gpu_info(self):
+        # Возвращает информацию о процессоре
+        return f"{self.__class__.__name__}: Процессор {self._gpu_model}"
+
+    def get_cooling_system_info(self):
+        # Возвращает информацию о системе охлаждения
+        return f"{self.__class__.__name__}: {self._cooling_system_type} система охлаждения"
+
+    def game_mode_on(self):
+        # Включение игрового режима
+        if self._status == "включен":
+            print("Игровой режим активирован!")
+            self._battery_level -= 3
+
+    def performance_boost(self):
+        # Ускорение производительности
+        print("Производительность увеличена на 20%")
+
+    def record_display(self):
+        # Запись экрана
+        print("Записываю экран")
+
+
+class CameraPhone(Phone):
+    # Абстрактный класс для телефонов с лучшей камерой
+    # добавлен сенсор камеры и аппертуры так же фото и видео с фильтрами
+    # Убраны методы связанные с мощьностью
+
+    def __init__(self, battery_level: int = 100):
+        super().__init__(battery_level)
+        self._camera_sensor = "Sony LYT 818"  # сенсор камеры
+        self._aperture = 1.6  # апертура
+
+    def get_camera_sensor(self):
+        # Возвращает информацию о сенсоре камеры
+        return f"{self.__class__.__name__}: Сенсор {self._camera_sensor}"
+
+    def get_aperture(self):
+        # Возвращает информацию об апертуре
+        return f"{self.__class__.__name__}: Апертура f/{self._aperture}"
+
+    def take_photo(self, mode="auto"):
+        # Съемка фото
+        if self._status == "включен":
+            return f"{self.__class__.__name__}: Делаю фото в режиме {mode}"
+
+    def record_video(self, resolution: str = "4K"):
+        # Запись видео
+        if self._status == "включен":
+            return f"{self.__class__.__name__}: Записываю видео в {resolution}"
+
+    def apply_filter(self, filter_name: str):
+        # Применение фильтра
+        return f"{self.__class__.__name__}: Применяю фильтр '{filter_name}'"
+
+
+class BusinessPhone(Phone):
+    # Абстрактный класс для бизнес-телефонов \
+    # можно планировать встречи с важными лицами шифровать данные и удаленно отчищать телефон
+    # Убраны все методы кроме безопасности и бизнеса
+
+    def __init__(self, battery_level: int = 100):
+        super().__init__(battery_level)
+        self._security_features = ["шифрование данных", "сканер отпечатков",
+                                   "распознавание лица"]  # функции безопасности
+        self._productivity_apps = ["Чат с Путиным"]
+
+    def get_security_features(self):
+        # Возвращает информацию о функциях безопасности
+        return f"{self.__class__.__name__}: {', '.join(self._security_features)}"
+
+    def get_productivity_apps(self):
+        # Возвращает информацию о продуктивности
+        return f"{self.__class__.__name__}: {', '.join(self._productivity_apps)}"
+
+    def schedule_meeting(self, time, participants):
+        # Планирование встречи
+        if self._status == "включен":
+            return f"{self.__class__.__name__}: Встреча на {time} с {', '.join(participants)}"
+
+    def encrypt_data(self):
+        # Шифрование данных
+        print("Данные зашифрованны")
+
+    def remote_wipe(self):
+        # Удаленная очистка
+        print("Удаленная отчистка данных выполнена")
+
+
+class AIPhone(Phone):
+    # Абстрактный класс для телефонов с хорошим ИИ, в котором можно просмотреть чип, имя асистента,
+    # давать голосовые команды, "предсказывать" следующее действие пользователя, и умная оптимизация батареи
+    # Убранны все методы кроме ИИ
+
+    def __init__(self, battery_level: int = 100):
+        super().__init__(battery_level)
+        self._ai_chip = "Neural Engine X"  # ИИ-чип
+        self._assistant_name = "Э нейронка"  # имя голосового помощника
+
+    def get_ai_chip_info(self):
+        # Возвращает информацию об ИИ-чипе
+        return f"{self.__class__.__name__}: ИИ-чип {self._ai_chip}"
+
+    def get_voice_assistant_name(self):
+        # Возвращает имя голосового помощника
+        return f"{self.__class__.__name__}: Голосовой помощник {self._assistant_name}"
+
+    def voice_command(self, command: str):
+        # Голосовая команда
+        if self._status == "включен":
+            return f"{self.__class__.__name__}: Выполняю команду: '{command}'"
+
+    def predict_next_action(self):
+        # Предсказание действий
+        return f"{self.__class__.__name__}: ИИ предсказывает ваше следующее действие"
+
+    def optimize_battery_ai(self):
+        # Оптимизация батареи
+        return f"{self.__class__.__name__}: ИИ оптимизирует расход батареи"
